@@ -359,7 +359,8 @@ var ws,me,devices=[],inject=false,urls=[],paired=false,down=new Set(),skip=new S
 var send=function(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
 
 function connect(){
-  ws=new WebSocket('ws://'+location.host);
+  var socketProtocol=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(socketProtocol+'://'+location.host);
   ws.onopen=function(){send({t:'hello',kind:isPhone?'phone':'laptop',name:myName})};
   ws.onclose=function(){releaseAll();paired=false;down.clear();isPhone?showWait('Reconnecting…'):renderLaptop();setTimeout(connect,1000)};
   ws.onmessage=function(e){var m=JSON.parse(e.data);
