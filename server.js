@@ -1,65 +1,34 @@
-const http = require("http"),
-  os = require("os");
-const { WebSocketServer } = require("ws");
+const http = require('http'), os = require('os');
+const zlib = require('zlib');
+const { WebSocketServer } = require('ws');
 let rb = null;
-try {
-  rb = require("@jitsi/robotjs");
-} catch (e) {
-  /* optional */
-}
+try { rb = require('@jitsi/robotjs'); } catch (e) { /* optional */ }
 
 const PORT = process.env.PORT || 3000;
-const KEYS = new Set([
-  ..."abcdefghijklmnopqrstuvwxyz0123456789".split(""),
-  "space",
-  "shift",
-  "control",
-  "alt",
-  "escape",
-  "tab",
-  "enter",
-  "backspace",
-  "arrowup",
-  "arrowdown",
-  "arrowleft",
-  "arrowright",
-]);
-const KEYMAP = {
-  arrowup: "up",
-  arrowdown: "down",
-  arrowleft: "left",
-  arrowright: "right",
-};
-const BTN = new Set(["left", "right", "middle"]);
+const KEYS = new Set([...'abcdefghijklmnopqrstuvwxyz0123456789'.split(''),
+  'space','shift','control','alt','escape','tab','enter','backspace','arrowup','arrowdown','arrowleft','arrowright']);
+const KEYMAP = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
+const BTN = new Set(['left','right','middle']);
 const SCROLL_DIR = 1; // flip to -1 if two-finger scroll feels reversed
-if (rb) {
-  try {
-    rb.setMouseDelay(0);
-    rb.setKeyboardDelay(0);
-  } catch (e) {
-    /* ignore */
-  }
-}
+if (rb) { try { rb.setMouseDelay(0); rb.setKeyboardDelay(0); } catch (e) { /* ignore */ } }
 
 function lanUrls() {
-  if (process.env.VERCEL) return [];
-  const bad =
-    /virtual|vmware|vbox|hyper-v|vethernet|wsl|docker|loopback|bluetooth|tailscale|zerotier|vpn/i;
-  const good = [],
-    rest = [];
+  const bad = /virtual|vmware|vbox|hyper-v|vethernet|wsl|docker|loopback|bluetooth|tailscale|zerotier|vpn/i;
+  const good = [], rest = [];
   for (const [name, list] of Object.entries(os.networkInterfaces())) {
     for (const i of list || []) {
-      if ((i.family !== "IPv4" && i.family !== 4) || i.internal) continue;
-      if (i.address.startsWith("169.254.")) continue;
-      (bad.test(name) ? rest : good).push("http://" + i.address + ":" + PORT);
+      if ((i.family !== 'IPv4' && i.family !== 4) || i.internal) continue;
+      const item = {
+        url: 'http://' + i.address + ':' + PORT,
+        wifi: /wi-?fi|wireless|wlan/i.test(name),
+        privateLan: /^192\.168\./.test(i.address),
+      };
+      (bad.test(name) || /^192\.168\.56\./.test(i.address) ? rest : good).push(item);
     }
   }
-  const priority = (url) => {
-    const ip = url.slice(7, url.lastIndexOf(":"));
-    return /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(ip) ? 1 : 0;
-  };
-  good.sort((a, b) => priority(b) - priority(a));
-  return good.length ? good : rest;
+  const candidates = good.length ? good : rest;
+  candidates.sort((a, b) => Number(b.wifi) - Number(a.wifi) || Number(b.privateLan) - Number(a.privateLan));
+  return candidates.map(item => item.url);
 }
 
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -381,6 +350,19 @@ button.danger{background:#391e25;border:1px solid #5b3038;box-shadow:none}
   .top .pill:not(.mode):not(.gear){display:none}
   .pill.mode{min-width:68px}
 }
+@media (pointer:coarse){
+  #pad::before{opacity:.08;background:radial-gradient(circle at 50% 58%,rgba(124,145,255,.1),transparent 38vmin)}
+  .top{filter:none}
+  .top .st{backdrop-filter:none}
+  #ps{filter:none}
+  #ps .body::before{box-shadow:none}
+  .dp,.btn,.trg,.shd,.mini,.psb,.pdp,.pfb,.tpb{box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .base{box-shadow:none}
+  .knob{box-shadow:0 3px 8px rgba(0,0,0,.3)}
+  .stk{background:#242a39;box-shadow:none}
+  .stk i{box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  #menu{backdrop-filter:none}
+}
 </style></head><body>
 <div id="lobby"></div>
 <div id="wait"></div>
@@ -388,7 +370,6 @@ button.danger{background:#391e25;border:1px solid #5b3038;box-shadow:none}
 <script>
 var q=new URLSearchParams(location.search).get('role');
 var isPhone=q==='phone'||(q!=='laptop'&&matchMedia('(pointer:coarse)').matches&&innerWidth<1000);
-var hostedVercel=location.hostname.endsWith('.vercel.app');
 document.body.classList.toggle('phone',isPhone);
 var ua=navigator.userAgent;
 var myName=isPhone?(/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android phone':'Phone'):'Laptop';
@@ -398,8 +379,7 @@ var ws,me,devices=[],inject=false,urls=[],paired=false,down=new Set(),skip=new S
 var send=function(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
 
 function connect(){
-  var socketProtocol=location.protocol==='https:'?'wss':'ws';
-  ws=new WebSocket(socketProtocol+'://'+location.host);
+  ws=new WebSocket('ws://'+location.host);
   ws.onopen=function(){send({t:'hello',kind:isPhone?'phone':'laptop',name:myName})};
   ws.onclose=function(){releaseAll();paired=false;down.clear();isPhone?showWait('Reconnecting…'):renderLaptop();setTimeout(connect,1000)};
   ws.onmessage=function(e){var m=JSON.parse(e.data);
@@ -432,15 +412,9 @@ function renderLaptop(){
   $('#lobby').style.display='block';$('#wait').style.display='none';$('#pad').style.display='none';
   if(!built)buildLaptop();
   var b=$('#inj');b.className='badge '+(inject?'on':'off');b.textContent=inject?'● Controls games':'● Page only (no injection)';
-  var u=urls[0];
-  if(hostedVercel){
-    $('#how').innerHTML='<b>Vercel hosts the page, not your laptop controls.</b><div class="muted" style="margin-top:6px">To use your phone as a gamepad, run <code>npm start</code> on the laptop, then open the local network address it prints on both devices. Keep them on the same Wi-Fi.</div>';
-  }else if(u){
-    $('#how').innerHTML='<div class="muted">1 · Open this address on your phone (same Wi-Fi)</div><div class="row" style="margin-top:6px"><span class="url">'+u+'</span><button class="ghost" id="cp">Copy</button></div>';
-    $('#cp').onclick=function(){copyUrl(u)};
-  }else{
-    $('#how').innerHTML='<b>No usable local network address found.</b><div class="muted" style="margin-top:6px">Run this app on the laptop and check that it is connected to Wi-Fi. Then reload the page.</div>';
-  }
+  var u=urls[0]||location.origin;
+  $('#how').innerHTML='<div class="muted">1 · Open this address on your phone (same Wi-Fi)</div><div class="row" style="margin-top:6px"><span class="url">'+u+'</span><button class="ghost" id="cp">Copy</button></div><div class="muted" style="margin-top:8px">If the phone cannot open this page, allow Node.js through Windows Firewall on your trusted network.</div>';
+  $('#cp').onclick=function(){copyUrl(u)};
   var ph=devices.filter(function(d){return d.kind==='phone'});
   var html='';
   if(!ph.length)html='<div class="card empty"><div class="big pulse">📱</div><div style="margin-top:6px"><b>Waiting for a phone…</b></div><div class="muted">It will appear here as soon as it opens the address.</div></div>';
@@ -463,10 +437,6 @@ function lightKeys(){var shown={};
 var mode=store.get('mode','ps4'),rsMode=store.get('rsMode','mouse'),rs={x:0,y:0},aim=store.get('aim',false),sens=store.get('sens',1.5),MB={left:1,right:1,middle:1},layout=store.get('layout','stick'),vib=store.get('vib',true),R=60,home={x:0,y:0},sid=null,cx=0,cy=0,fsDone=false;
 function showWait(msg){
   $('#lobby').style.display='none';$('#pad').style.display='none';var w=$('#wait');w.style.display='flex';
-  if(hostedVercel){
-    w.innerHTML='<div class="big" aria-hidden="true">🎮</div><h1>Open the laptop-hosted app</h1><div class="muted">This Vercel page cannot send game controls to your laptop. Run <b>npm start</b> on the laptop, then open the local network address it prints on both devices while on the same Wi-Fi.</div>';
-    return;
-  }
   w.innerHTML='<div class="big pulse" aria-hidden="true">🎮</div><h1>'+(msg||'Ready to connect')+'</h1><div class="muted"><b>'+myName+'</b><br>Open this address on your laptop, then connect from the laptop screen. Keep both devices on the same Wi-Fi.</div>';
 }
 function press(k,d){
@@ -607,14 +577,29 @@ function showPad(){
   $('#close').onclick=function(){$('#menu').style.display='none'};
   $('#lay').onclick=function(){layout=layout==='stick'?'dpad':'stick';store.set('layout',layout);applyLayout()};
   $('#vb').onclick=function(){vib=!vib;store.set('vib',vib);applyLayout()};
-  $('#fs').onclick=function(){try{document.documentElement.requestFullscreen()}catch(e){}$('#menu').style.display='none'};
+  $('#fs').onclick=function(){
+    try{
+      var full=document.documentElement.requestFullscreen();
+      if(full&&full.catch)full.catch(function(){});
+    }catch(e){}
+    $('#menu').style.display='none';
+  };
   $('#exit').onclick=function(){$('#menu').style.display='none';send({t:'leave'})};
   applyLayout();
-  try{navigator.wakeLock.request('screen')}catch(e){}
   fsDone=false;
 }
 document.addEventListener('pointerdown',function(){
-  if(isPhone&&paired&&!fsDone){fsDone=true;try{document.documentElement.requestFullscreen();screen.orientation.lock('landscape')}catch(e){}}
+  if(isPhone&&paired&&!fsDone){
+    fsDone=true;
+    try{
+      var full=document.documentElement.requestFullscreen();
+      if(full&&full.catch)full.catch(function(){});
+      if(screen.orientation&&screen.orientation.lock){
+        var lock=screen.orientation.lock('landscape');
+        if(lock&&lock.catch)lock.catch(function(){});
+      }
+    }catch(e){}
+  }
 },{passive:true});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('keydown',function(e){
@@ -627,12 +612,25 @@ connect();
 if(isPhone)showWait();else renderLaptop();
 </script></body></html>`;
 
+const PAGE_GZIP = zlib.gzipSync(PAGE);
 const server = http.createServer((req, res) => {
+  const acceptsGzip = (req.headers['accept-encoding'] || '')
+    .split(',')
+    .some(part => {
+      const [encoding, ...params] = part.trim().split(';');
+      if (encoding.toLowerCase() !== 'gzip') return false;
+      const quality = params.find(param => /^\s*q=/i.test(param));
+      return !quality || Number(quality.split('=')[1]) > 0;
+    });
   res.writeHead(200, {
-    "Content-Type": "text/html; charset=utf-8",
-    "Cache-Control": "no-store",
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Vary': 'Accept-Encoding',
+    ...(acceptsGzip
+      ? { 'Content-Encoding': 'gzip', 'Content-Length': PAGE_GZIP.length }
+      : { 'Content-Length': Buffer.byteLength(PAGE) })
   });
-  res.end(PAGE);
+  res.end(acceptsGzip ? PAGE_GZIP : PAGE);
 });
 
 const wss = new WebSocketServer({ server });
@@ -641,140 +639,84 @@ let nextId = 1;
 
 const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const push = () => {
-  const devices = [...clients].map(([id, c]) => ({
-    id,
-    kind: c.kind,
-    name: c.name,
-    paired: !!c.host,
-  }));
+  const devices = [...clients].map(([id, c]) => ({ id, kind: c.kind, name: c.name, paired: !!c.host }));
   const urls = lanUrls();
-  clients.forEach((c) =>
-    send(c.ws, { t: "list", devices, inject: !!rb, urls }),
-  );
+  clients.forEach(c => send(c.ws, { t: 'list', devices, inject: !!rb, urls }));
 };
 function inj(k, d) {
   if (!rb) return;
   try {
-    if (BTN.has(k)) rb.mouseToggle(d ? "down" : "up", k);
-    else if (KEYS.has(k)) rb.keyToggle(KEYMAP[k] || k, d ? "down" : "up");
-  } catch (e) {
-    /* ignore */
-  }
+    if (BTN.has(k)) rb.mouseToggle(d ? 'down' : 'up', k);
+    else if (KEYS.has(k)) rb.keyToggle(KEYMAP[k] || k, d ? 'down' : 'up');
+  } catch (e) { /* ignore */ }
 }
 function releaseKeys(p) {
   const h = clients.get(p.host);
-  p.down.forEach((k) => {
-    inj(k, 0);
-    if (h) send(h.ws, { t: "key", k, d: 0 });
-  });
+  p.down.forEach(k => { inj(k, 0); if (h) send(h.ws, { t: 'key', k, d: 0 }); });
   p.down.clear();
 }
-function unpair(p) {
-  releaseKeys(p);
-  p.host = null;
-  send(p.ws, { t: "unpaired" });
-}
+function unpair(p) { releaseKeys(p); p.host = null; send(p.ws, { t: 'unpaired' }); }
 
-wss.on("connection", (ws) => {
+wss.on('connection', ws => {
   const id = nextId++;
-  const c = {
-    ws,
-    kind: "?",
-    name: "Device " + id,
-    host: null,
-    down: new Set(),
-  };
+  const c = { ws, kind: '?', name: 'Device ' + id, host: null, down: new Set() };
   clients.set(id, c);
-  send(ws, { t: "you", id });
+  send(ws, { t: 'you', id });
 
-  ws.on("message", (raw) => {
-    let m;
-    try {
-      m = JSON.parse(raw);
-    } catch (e) {
-      return;
-    }
-    if (m.t === "hello") {
-      c.kind = m.kind === "phone" ? "phone" : "laptop";
+  ws.on('message', raw => {
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (m.t === 'hello') {
+      c.kind = m.kind === 'phone' ? 'phone' : 'laptop';
       c.name = String(m.name || c.name).slice(0, 30);
       push();
-    } else if (m.t === "ping") {
-      send(ws, { t: "pong", ts: m.ts });
-    } else if (m.t === "lat" && c.host) {
-      const h = clients.get(c.host);
-      if (h) send(h.ws, { t: "lat", ms: m.ms | 0 });
-    } else if (m.t === "connect") {
+    } else if (m.t === 'ping') {
+      send(ws, { t: 'pong', ts: m.ts });
+    } else if (m.t === 'lat' && c.host) {
+      const h = clients.get(c.host); if (h) send(h.ws, { t: 'lat', ms: m.ms | 0 });
+    } else if (m.t === 'connect') {
       const p = clients.get(m.to);
-      if (c.kind === "laptop" && p && p.kind === "phone" && !p.host) {
-        p.host = id;
-        send(p.ws, { t: "paired" });
-        push();
+      if (c.kind === 'laptop' && p && p.kind === 'phone' && !p.host) {
+        p.host = id; send(p.ws, { t: 'paired' }); push();
       }
-    } else if (m.t === "disconnect") {
+    } else if (m.t === 'disconnect') {
       const p = clients.get(m.to);
-      if (c.kind === "laptop" && p && p.host === id) {
-        unpair(p);
-        push();
-      }
-    } else if (m.t === "leave") {
-      if (c.host) {
-        unpair(c);
-        push();
-      }
-    } else if (m.t === "mb" && c.host && BTN.has(m.b)) {
+      if (c.kind === 'laptop' && p && p.host === id) { unpair(p); push(); }
+    } else if (m.t === 'leave') {
+      if (c.host) { unpair(c); push(); }
+    } else if (m.t === 'mb' && c.host && BTN.has(m.b)) {
       const d = m.d ? 1 : 0;
       d ? c.down.add(m.b) : c.down.delete(m.b);
       inj(m.b, d);
       const h = clients.get(c.host);
-      if (h) send(h.ws, { t: "key", k: m.b, d });
-    } else if (m.t === "mv" && c.host && rb) {
+      if (h) send(h.ws, { t: 'key', k: m.b, d });
+    } else if (m.t === 'mv' && c.host && rb) {
       const dx = Math.max(-300, Math.min(300, Math.round(+m.dx || 0)));
       const dy = Math.max(-300, Math.min(300, Math.round(+m.dy || 0)));
-      try {
-        const p = rb.getMousePos();
-        rb.moveMouse(p.x + dx, p.y + dy);
-      } catch (e) {
-        /* ignore */
-      }
-    } else if (m.t === "sc" && c.host && rb) {
+      try { const p = rb.getMousePos(); rb.moveMouse(p.x + dx, p.y + dy); } catch (e) { /* ignore */ }
+    } else if (m.t === 'sc' && c.host && rb) {
       const n = Math.max(-20, Math.min(20, m.n | 0));
-      try {
-        rb.scrollMouse(0, SCROLL_DIR * n);
-      } catch (e) {
-        /* ignore */
-      }
-    } else if (m.t === "key" && c.host && KEYS.has(m.k)) {
+      try { rb.scrollMouse(0, SCROLL_DIR * n); } catch (e) { /* ignore */ }
+    } else if (m.t === 'key' && c.host && KEYS.has(m.k)) {
       const d = m.d ? 1 : 0;
       d ? c.down.add(m.k) : c.down.delete(m.k);
       inj(m.k, d);
       const h = clients.get(c.host);
-      if (h) send(h.ws, { t: "key", k: m.k, d });
+      if (h) send(h.ws, { t: 'key', k: m.k, d });
     }
   });
 
-  ws.on("close", () => {
+  ws.on('close', () => {
     if (c.host) releaseKeys(c);
     clients.delete(id);
-    clients.forEach((o) => {
-      if (o.host === id) {
-        o.host = null;
-        send(o.ws, { t: "unpaired" });
-      }
-    });
+    clients.forEach(o => { if (o.host === id) { o.host = null; send(o.ws, { t: 'unpaired' }); } });
     push();
   });
 });
 
-server.listen(PORT, "0.0.0.0", () => {
+server.listen(PORT, '0.0.0.0', () => {
   const urls = lanUrls();
-  console.log("\nPhone Gamepad is running.\n");
-  console.log("Open this on your PHONE (and on your laptop too):\n");
-  urls.forEach((u, i) =>
-    console.log("   " + u + (i === 0 ? "   <-- try this first" : "")),
-  );
-  console.log(
-    "\nKey injection into games: " +
-      (rb ? "ON" : "OFF (install @jitsi/robotjs)") +
-      "\n",
-  );
+  console.log('\nPhone Gamepad is running.\n');
+  console.log('Open this on your PHONE (and on your laptop too):\n');
+  urls.forEach((u, i) => console.log('   ' + u + (i === 0 ? '   <-- try this first' : '')));
+  console.log('\nKey injection into games: ' + (rb ? 'ON' : 'OFF (install @jitsi/robotjs)') + '\n');
 });
