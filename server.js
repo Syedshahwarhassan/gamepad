@@ -199,68 +199,86 @@ button.danger{background:#391e25;border:1px solid #5b3038;box-shadow:none}
 #pad[data-mode=ps4] .top{z-index:12}
 #pad[data-mode=ps4] .top .st{height:34px}
 #pad[data-mode=ps4] #ps{
-  width:min(92vw,178vh);
+  width:min(86vw,168vh);
   max-width:calc(100vw - 24px);
   max-height:calc(100vh - 58px);
-  top:54%;
+  top:52%;
   filter:drop-shadow(0 16px 34px rgba(0,0,0,.34));
   overflow:visible
 }
 #pad[data-mode=ps4] #ps .body::before{
-  left:2%;
-  right:2%;
-  top:15%;
-  bottom:3%;
-  border-radius:16% 16% 30% 30%/24% 24% 42% 42%
+  left:3%;
+  right:3%;
+  top:14%;
+  bottom:1%;
+  border-radius:18% 18% 34% 34%/20% 20% 44% 44%;
+  background:linear-gradient(145deg,#353a48,#1b1e27);
+  border-color:#444b5e
 }
 #pad[data-mode=ps4] #pst{
   left:34%;
   top:16%;
   width:32%;
   height:29%;
-  border-radius:14px
+  border-radius:10px
 }
 #pad[data-mode=ps4] .mini{
-  top:26%;
-  width:8%;
-  height:9%
+  top:27%;
+  width:7%;
+  height:8%
 }
 #pad[data-mode=ps4] .mini.l{left:24%}
 #pad[data-mode=ps4] .mini.r{right:24%}
 #pad[data-mode=ps4] .trg{
   top:12%;
   height:13%;
-  width:16%
+  width:15%
 }
 #pad[data-mode=ps4] .trg.l{left:8%}
 #pad[data-mode=ps4] .trg.r{right:8%}
 #pad[data-mode=ps4] .shd{
   top:29%;
-  height:10%;
-  width:18%
+  height:9%;
+  width:17%
 }
 #pad[data-mode=ps4] .shd.l{left:6%}
 #pad[data-mode=ps4] .shd.r{right:6%}
 #pad[data-mode=ps4] .dpad3,
 #pad[data-mode=ps4] .fb{
-  top:48%;
-  width:18%;
-  max-width:18%;
-  gap:5%
+  top:47%;
+  width:17%;
+  max-width:17%;
+  gap:4%
 }
 #pad[data-mode=ps4] .dpad3{left:8%}
 #pad[data-mode=ps4] .fb{right:8%}
+#pad[data-mode=ps4] .pdp,
+#pad[data-mode=ps4] .pfb{
+  border:0;
+  border-radius:50%;
+  background:#272c3a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 12px rgba(0,0,0,.28)
+}
+#pad[data-mode=ps4] .pdp{
+  border-radius:9px;
+  font-size:calc(var(--W)*.018)
+}
+#pad[data-mode=ps4] .pfb{
+  font-size:calc(var(--W)*.028)
+}
 #pad[data-mode=ps4] .stk{
-  width:12%;
-  bottom:6%;
+  width:11%;
+  bottom:4%;
   top:auto
 }
-#pad[data-mode=ps4] .stk.ls{left:31%}
-#pad[data-mode=ps4] .stk.rs{right:31%;left:auto}
+#pad[data-mode=ps4] .stk.ls{left:32%}
+#pad[data-mode=ps4] .stk.rs{right:32%;left:auto}
 #pad[data-mode=ps4] .psb{
   left:47.5%;
-  top:70%;
-  width:5%
+  top:69%;
+  width:5%;
+  border-radius:50%;
+  font-size:calc(var(--W)*.012)
 }
 #pad::before{
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
@@ -335,7 +353,7 @@ button.danger{background:#391e25;border:1px solid #5b3038;box-shadow:none}
 #rot{background:radial-gradient(circle at 50% 35%,#1c2340,#090b10 65%)}
 #aim,#tp{z-index:2}
 @media (orientation:landscape){
-  #ps{width:min(92vw,178vh);max-width:calc(100vw - 24px);max-height:calc(100vh - 58px)}
+  #ps{width:min(88vw,168vh);max-width:calc(100vw - 24px);max-height:calc(100vh - 58px)}
   .top .st{left:max(10px,env(safe-area-inset-left))}
   .top{padding-inline:10px}
   .pill.mode{right:calc(max(10px,env(safe-area-inset-right)) + 46px)}

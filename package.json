@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Turn your phone into a WASD gamepad for your laptop over the local network",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": { "start": "node server.js", "build:exe": "node scripts/build-exe.js" },
   "dependencies": { "ws": "^8.18.0" },
-  "optionalDependencies": { "@jitsi/robotjs": "^0.6.13" }
+  "optionalDependencies": { "@jitsi/robotjs": "^0.6.13" },
+  "devDependencies": { "esbuild": "^0.28.2", "postject": "^1.0.0-alpha.6" }
 }
