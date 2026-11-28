@@ -93,25 +93,32 @@ button.ghost{background:#222838;color:var(--tx)}button.danger{background:#3a1d24
 .sheet b{grid-column:1/-1}
 #ps{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,210vh);aspect-ratio:2.1/1;--W:min(100vw,210vh);display:none}
 #ps .body{position:absolute;inset:0}
-#ps .body::before{content:"";position:absolute;left:1%;right:1%;top:12%;bottom:0;border-radius:14% 14% 30% 30%/30% 30% 40% 40%;background:linear-gradient(#232733,#171a22);border:1px solid #2c3242}
+#ps .body::before{content:"";position:absolute;left:1%;right:1%;top:12%;bottom:0;border-radius:14% 14% 30% 30%/30% 30% 40% 40%;background:linear-gradient(155deg,#f5f6fa 0%,#d9dde6 52%,#b8bfcc 100%);border:1px solid #8e97a7;box-shadow:inset 0 2px 16px #fff9,0 16px 36px #0008}
 #ps .body>*{position:absolute;z-index:1;touch-action:none}
-.trg,.shd,.mini,.psb{display:grid;place-items:center;font-weight:800;color:#9aa1b5;background:#232837;border:1.5px solid #343b4d}
+.trg,.shd,.mini,.psb{display:grid;place-items:center;font-weight:800;color:#dce4f7;background:linear-gradient(#252b39,#11151f);border:1.5px solid #49536a;box-shadow:inset 0 1px 3px #ffffff18,0 3px 6px #0005}
 .trg{top:14%;height:14%;width:17%;border-radius:14px 14px 6px 6px;font-size:calc(var(--W)*.022)}
 .shd{top:30%;height:11%;width:19%;border-radius:12px;font-size:calc(var(--W)*.02)}
 .trg.l{left:5%}.trg.r{right:5%}.shd.l{left:3%}.shd.r{right:3%}
-#pst{left:31%;top:14%;width:38%;height:34%;border-radius:12px;background:linear-gradient(#2c3242,#252a38);border:1.5px solid #3a4157;display:grid;place-items:center;color:#4b5268;font-size:calc(var(--W)*.014);letter-spacing:.2em}
-#pst::after{content:"TOUCHPAD"}
-.mini{top:24%;width:7%;height:11%;border-radius:10px;font-size:calc(var(--W)*.0135);color:#8a90a3}
+.trg small,.shd small{font-size:calc(var(--W)*.009);color:#aab5ca;letter-spacing:.04em}
+#pst{left:31%;top:14%;width:38%;height:34%;border-radius:16px;background:linear-gradient(145deg,#222835,#11151e);border:2px solid #59647a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#e4e9f4;font-size:calc(var(--W)*.014);letter-spacing:.2em;box-shadow:inset 0 0 18px #0008,0 5px 12px #0005}
+#pst small{font-size:calc(var(--W)*.011);letter-spacing:.12em;color:#9eadd0}
+.mini{top:24%;width:7%;height:11%;border-radius:10px;font-size:calc(var(--W)*.0135);color:#bfc8db;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mini small{font-size:calc(var(--W)*.0075);color:#aab5ca;letter-spacing:.03em}
 .mini.l{left:23%}.mini.r{right:23%}
 .dpad3,.fb{top:44.5%;width:21.3%;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:2%}
 .dpad3{left:3.35%}.fb{right:3.35%}
-.pdp{background:#2a2f3e;border:1.5px solid #3a4157;border-radius:12px;display:grid;place-items:center;color:#aab0c4;font-size:calc(var(--W)*.022)}
-.pfb{border-radius:50%;background:#262b39;border:1.5px solid #3a4157;display:grid;place-items:center;font-size:calc(var(--W)*.034);font-weight:700}
+.pdp{background:linear-gradient(#242a38,#131720);border:1.5px solid #424c61;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d5dbea;font-size:calc(var(--W)*.022);line-height:1;box-shadow:0 3px 7px #0005}
+.pdp small{font-size:calc(var(--W)*.009);color:#9eadd0}
+.pfb{border-radius:50%;background:linear-gradient(#222836,#11151e);border:1.5px solid #49536a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:calc(var(--W)*.034);font-weight:700;line-height:1;box-shadow:0 3px 8px #0006}
+.pfb small{font-size:calc(var(--W)*.009);color:#e1e6f0}
 .pfb.triangle{color:#4fc9a4}.pfb.circle{color:#f0566a}.pfb.cross{color:#6b9cff}.pfb.square{color:#e48fc8}
-.stk{width:14.2%;aspect-ratio:1;border-radius:50%;background:#1b1f2b;border:2px solid #3a4157}
+.stk{width:14.2%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#30384a 0 46%,#171c27 48% 100%);border:3px solid #48536c;box-shadow:0 4px 10px #0007}
 .stk i{position:absolute;left:24%;top:24%;width:52%;height:52%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 40%,#4a5167,#2a2f3e);border:2px solid #5a6280;box-shadow:0 3px 10px #0008}
+.stk::after{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font-size:calc(var(--W)*.009);font-weight:800;letter-spacing:.12em;color:#717d99;white-space:nowrap}
+.stk.ls::after{content:"MOVE"}.stk.rs::after{content:"ARROWS"}
 .stk.ls{left:29%;top:59%}.stk.rs{left:56.8%;top:59%}
-.psb{left:47.25%;top:56.5%;width:5.5%;aspect-ratio:1;border-radius:50%;font-size:calc(var(--W)*.014);background:#1b1f2b}
+.psb{left:47.25%;top:56.5%;width:5.5%;aspect-ratio:1;border-radius:50%;font-size:calc(var(--W)*.014);background:#1b1f2b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.psb small{font-size:calc(var(--W)*.0075);color:#aab5ca}
 .pdp.on,.pfb.on,.trg.on,.shd.on,.mini.on,.psb.on{background:var(--ac);color:#fff;border-color:#9bb2ff}
 #pad[data-mode=ps4] .top .pill[data-k]{display:none}
 /* Modern desktop and phone presentation */
@@ -317,9 +324,9 @@ button.danger{background:#391e25;border:1px solid #5b3038;box-shadow:none}
 .knob{box-shadow:inset 0 1px 2px rgba(255,255,255,.28),0 8px 18px rgba(0,0,0,.38)}
 #ps{filter:drop-shadow(0 24px 50px rgba(0,0,0,.38))}
 #ps .body::before{
-  background:linear-gradient(145deg,#292d39,#171a22);
-  border-color:#40475a;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.04)
+  background:linear-gradient(155deg,#f5f6fa 0%,#d9dde6 52%,#b8bfcc 100%);
+  border-color:#8e97a7;
+  box-shadow:inset 0 2px 16px #fff9,0 16px 36px #0008
 }
 .trg,.shd{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 7px 16px rgba(0,0,0,.28)}
 .trg:active,.shd:active{transform:translateY(3px) scale(.97)}
@@ -452,7 +459,8 @@ function lightKeys(){var shown={};
   var x=$('#extra');if(x)x.innerHTML=Array.from(down).filter(function(k){return !shown[k]}).map(function(k){return '<div class="cap on">'+k+'</div>'}).join('')}
 
 /* ===== PHONE ===== */
-var mode=store.get('mode','ps4'),rsMode=store.get('rsMode','mouse'),rs={x:0,y:0},aim=store.get('aim',false),sens=store.get('sens',1.5),MB={left:1,right:1,middle:1},layout=store.get('layout','stick'),vib=store.get('vib',true),R=60,home={x:0,y:0},sid=null,cx=0,cy=0,fsDone=false;
+var mode=store.get('mode','classic'),rsMode=store.get('rsMode','mouse'),rs={x:0,y:0},aim=store.get('aim',false),sens=store.get('sens',1.5),MB={left:1,right:1,middle:1},layout=store.get('layout','stick'),vib=store.get('vib',true),R=60,home={x:0,y:0},sid=null,cx=0,cy=0,fsDone=false;
+if(mode!=='classic'&&mode!=='wildmere'){mode='classic';store.set('mode',mode)}
 function showWait(msg){
   $('#lobby').style.display='none';$('#pad').style.display='none';var w=$('#wait');w.style.display='flex';
   w.innerHTML='<div class="big pulse" aria-hidden="true">🎮</div><h1>'+(msg||'Ready to connect')+'</h1><div class="muted"><b>'+myName+'</b><br>Open this address on your laptop, then connect from the laptop screen. Keep both devices on the same Wi-Fi.</div>';
@@ -487,19 +495,19 @@ function endStick(e){
   ['w','a','s','d'].forEach(function(k){press(k,0)});
   $('#knob').style.transform='';$('#base').classList.remove('act');placeBase(home.x,home.y);
 }
-var MAP={cross:'space',circle:'control',square:'r',triangle:'e',l1:'q',r1:'shift',l2:'right',r2:'left',share:'tab',options:'escape',ps:'enter',up:'arrowup',dn:'arrowdown',lt:'arrowleft',rt:'arrowright'};
+var MAP={cross:'space',circle:'e',square:'f',triangle:'c',l1:'q',r1:'shift',l2:'z',r2:'x',share:'v',options:'h',ps:'j',touch:'g',up:'1',dn:'2',lt:'3',rt:'r'};
 function psHtml(){
-  var dp=function(k,l,a){return '<div class="pdp" data-k="'+MAP[k]+'" style="grid-area:'+a+'">'+l+'</div>'};
-  var fb=function(k,l,a){return '<div class="pfb '+k+'" data-k="'+MAP[k]+'" style="grid-area:'+a+'">'+l+'</div>'};
+  var dp=function(k,l,a,n){return '<div class="pdp" data-k="'+MAP[k]+'" style="grid-area:'+a+'" aria-label="'+n+'">'+l+'<small>'+n+'</small></div>'};
+  var fb=function(k,l,a,n){return '<div class="pfb '+k+'" data-k="'+MAP[k]+'" style="grid-area:'+a+'" aria-label="'+n+'">'+l+'<small>'+n+'</small></div>'};
   return '<div id="ps"><div class="body">'
-   +'<div class="trg l" data-k="'+MAP.l2+'">L2</div><div class="trg r" data-k="'+MAP.r2+'">R2</div>'
-   +'<div class="shd l" data-k="'+MAP.l1+'">L1</div><div class="shd r" data-k="'+MAP.r1+'">R1</div>'
-   +'<div id="pst"></div>'
-   +'<div class="mini l" data-k="'+MAP.share+'">Share</div><div class="mini r" data-k="'+MAP.options+'">Options</div>'
-   +'<div class="dpad3">'+dp('up','▲','1/2')+dp('lt','◀','2/1')+dp('dn','▼','3/2')+dp('rt','▶','2/3')+'</div>'
-   +'<div class="fb">'+fb('triangle','△','1/2')+fb('square','□','2/1')+fb('cross','✕','3/2')+fb('circle','○','2/3')+'</div>'
+   +'<div class="trg l" data-k="'+MAP.l2+'">L2<small>Z · TURN LEFT</small></div><div class="trg r" data-k="'+MAP.r2+'">R2<small>X · TURN RIGHT</small></div>'
+   +'<div class="shd l" data-k="'+MAP.l1+'">L1<small>Q · BOW</small></div><div class="shd r" data-k="'+MAP.r1+'">R1<small>SHIFT · RUN</small></div>'
+   +'<div id="pst" data-k="'+MAP.touch+'" aria-label="Touchpad: G, drink"><span>TOUCHPAD</span><small>G · DRINK</small></div>'
+   +'<div class="mini l" data-k="'+MAP.share+'" aria-label="V: auto camera">V<small>AUTO CAM</small></div><div class="mini r" data-k="'+MAP.options+'" aria-label="H: hero">H<small>HERO</small></div>'
+   +'<div class="dpad3">'+dp('up','▲','1/2','1')+dp('lt','◀','2/1','3')+dp('dn','▼','3/2','2')+dp('rt','▶','2/3','R')+'</div>'
+   +'<div class="fb">'+fb('triangle','△','1/2','CRAFT')+fb('square','□','2/1','EAT')+fb('cross','✕','3/2','ATTACK')+fb('circle','○','2/3','USE')+'</div>'
    +'<div class="stk ls" id="ls"><i></i></div><div class="stk rs" id="rs"><i></i></div>'
-   +'<div class="psb" data-k="'+MAP.ps+'">PS</div></div></div>';
+   +'<div class="psb" data-k="'+MAP.ps+'" aria-label="J: jump">J<small>JUMP</small></div></div></div>';
 }
 function stick(el,cb){
   var knob=el.firstElementChild,id=null,r=1,cx=0,cy=0;
@@ -512,22 +520,24 @@ function stick(el,cb){
   el.onpointerup=end;el.onpointercancel=end;
 }
 function lsCb(x,y){var t=.4;press('a',x<-t);press('d',x>t);press('w',y<-t);press('s',y>t)}
-function rsCb(x,y){rs.x=x;rs.y=y;if(rsMode==='arrows'){var t=.4;press('arrowleft',x<-t);press('arrowright',x>t);press('arrowup',y<-t);press('arrowdown',y>t)}}
+function arrowCb(x,y){var t=.4;press('arrowleft',x<-t);press('arrowright',x>t);press('arrowup',y<-t);press('arrowdown',y>t)}
+function rsCb(x,y){rs.x=x;rs.y=y;if(mode==='wildmere'||rsMode==='arrows')arrowCb(x,y)}
 function applyLayout(){
-  var s=layout==='stick',g=mode==='game',ps=mode==='ps4',m=mode==='mouse';
+  var s=layout==='stick',g=mode==='classic',w=mode==='wildmere';
   releaseAll();
   $('#pad').dataset.mode=mode;
   $('#zone').style.display=g&&s?'block':'none';$('#base').style.display=g&&s?'block':'none';$('#dpad').style.display=g&&!s?'grid':'none';
   document.querySelector('.acts').style.display=g?'grid':'none';
   $('#aim').style.display=g&&aim?'block':'none';$('#mb').style.display=g&&aim?'flex':'none';
-  $('#tp').style.display=m?'flex':'none';
-  document.querySelectorAll('.tpb').forEach(function(e){e.style.display=m?'grid':'none'});
-  $('#ps').style.display=ps?'block':'none';
-  $('#mode').textContent=ps?'🎮 PS4':g?'🕹 Classic':'⌨ Mouse';
+  $('#tp').style.display='none';
+  document.querySelectorAll('.tpb').forEach(function(e){e.style.display='none'});
+  $('#ps').style.display=w?'block':'none';
+  $('#mode').textContent=g?'🕹 Classic':'🌲 Wild';
   $('#mode').setAttribute('title','Switch controller layout');
-  $('#mode').setAttribute('aria-label','Current layout: '+(ps?'PS4':g?'Classic':'Mouse')+'. Tap to switch');
+  $('#mode').setAttribute('aria-label','Current layout: '+(g?'Classic':'Wildmere game console')+'. Tap to switch');
   $('#lay').textContent='Classic controls: '+(s?'Joystick':'D-pad');$('#aimb').textContent='Classic aim area: '+(aim?'On':'Off');
   $('#rsb').textContent='Right stick: '+(rsMode==='mouse'?'Mouse look':'Arrow keys');
+  document.querySelectorAll('#lay,#aimb,#sens,#rsb').forEach(function(e){e.style.display=w?'none':''});
   $('#sens').textContent='Mouse speed: '+sens.toFixed(1)+'x';$('#vb').textContent='Vibration: '+(vib?'On':'Off');
 }
 var mvx=0,mvy=0,scy=0;
@@ -573,7 +583,7 @@ function showPad(){
    +'<div id="tp">Touchpad<br>drag = move cursor · tap = click · tap + drag = hold<br>two-finger tap = right click · two-finger drag = scroll</div><div class="tpb l" data-k="left">Left click</div><div class="tpb r" data-k="right">Right click</div><div id="aim"></div><div id="zone"></div><div class="base" id="base"><div class="knob" id="knob"></div></div>'
    +'<div id="dpad">'+D('w','W','1/2')+D('a','A','2/1')+D('s','S','3/2')+D('d','D','2/3')+'</div>'
    +'<div class="acts">'+B('q','Q')+B('r','R')+B('f','F')+B('shift','Shift')+B('e','E')+B('space','Space','big')+'</div><div class="mbtns" id="mb">'+B('left','LMB')+B('right','RMB')+'</div>'
-   +PS+'<div id="menu" role="dialog" aria-modal="true" aria-label="Controller settings"><div class="sheet"><b>Settings</b><button class="ghost" id="lay"></button><button class="ghost" id="aimb"></button><button class="ghost" id="sens"></button><button class="ghost" id="rsb"></button><button class="ghost" id="vb"></button><button class="ghost" id="fs">Fullscreen</button><button class="danger" id="exit">Disconnect</button><button id="close">Close</button></div></div>'
+   +PS+'<div id="menu" role="dialog" aria-modal="true" aria-label="Controller settings"><div class="sheet"><b>Controller layout</b><button class="ghost" id="classicmode">Classic gamepad</button><button class="ghost" id="wildmode">Wildmere game console</button><button class="ghost" id="lay"></button><button class="ghost" id="aimb"></button><button class="ghost" id="sens"></button><button class="ghost" id="rsb"></button><button class="ghost" id="vb"></button><button id="fs">Fullscreen</button><button class="danger" id="exit">Disconnect</button><button id="close">Close</button></div></div>'
    +'<div id="rot"><div style="font-size:54px">📱↻</div><h2 style="margin:0">Rotate your phone</h2><div class="muted">Landscape gives you room for the controls.</div></div>';
   p.querySelectorAll('[data-k]').forEach(bind);
   var rr=Math.min(innerWidth,innerHeight);R=rr*0.17;
@@ -585,12 +595,15 @@ function showPad(){
   z.onpointerup=endStick;z.onpointercancel=endStick;
   $('#gear').onclick=function(){$('#menu').style.display='flex';$('#close').focus()};
   $('#gear').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#menu').style.display='flex';$('#close').focus()}};
-  $('#mode').onclick=function(){mode=mode==='ps4'?'game':mode==='game'?'mouse':'ps4';store.set('mode',mode);applyLayout()};
-  $('#mode').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();mode=mode==='ps4'?'game':mode==='game'?'mouse':'ps4';store.set('mode',mode);applyLayout()}};
+  var cycleMode=function(){mode=mode==='classic'?'wildmere':'classic';store.set('mode',mode);applyLayout()};
+  $('#mode').onclick=cycleMode;
+  $('#mode').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();cycleMode()}};
+  $('#wildmode').onclick=function(){mode='wildmere';store.set('mode',mode);applyLayout();$('#menu').style.display='none'};
+  $('#classicmode').onclick=function(){mode='classic';store.set('mode',mode);applyLayout();$('#menu').style.display='none'};
   $('#rsb').onclick=function(){rsMode=rsMode==='mouse'?'arrows':'mouse';store.set('rsMode',rsMode);applyLayout()};
   $('#aimb').onclick=function(){aim=!aim;store.set('aim',aim);applyLayout()};
   $('#sens').onclick=function(){sens=sens>=3?0.8:Math.round((sens+0.4)*10)/10;store.set('sens',sens);applyLayout()};
-  mouseZone($('#tp'),true);mouseZone($('#aim'),false);mouseZone($('#pst'),true);
+  mouseZone($('#tp'),true);mouseZone($('#aim'),false);
   stick($('#ls'),lsCb);stick($('#rs'),rsCb);
   $('#close').onclick=function(){$('#menu').style.display='none'};
   $('#lay').onclick=function(){layout=layout==='stick'?'dpad':'stick';store.set('layout',layout);applyLayout()};
